@@ -16,21 +16,23 @@ print("Loading dataset...")
 news_dataset = pd.read_csv('train.csv')
 print(f"Dataset loaded: {news_dataset.shape[0]} rows")
 
-print("\nChecking for missing values...")
-print(news_dataset.isnull().sum())
+print("\nUsing subset for faster training (5000 samples)...")
+news_dataset = news_dataset.sample(n=5000, random_state=42)
 
+print("Checking for missing values...")
 news_dataset = news_dataset.fillna('')
 
 news_dataset['content'] = news_dataset['title'] + ' ' + news_dataset['text']
 
 print("\nPreprocessing text data...")
 port_stem = PorterStemmer()
+stop_words = set(stopwords.words('english'))
 
 def stemming(content):
     stemmed_content = re.sub('[^a-zA-Z]', ' ', content)
     stemmed_content = stemmed_content.lower()
     stemmed_content = stemmed_content.split()
-    stemmed_content = [port_stem.stem(word) for word in stemmed_content if not word in stopwords.words('english')]
+    stemmed_content = [port_stem.stem(word) for word in stemmed_content if word not in stop_words]
     stemmed_content = ' '.join(stemmed_content)
     return stemmed_content
 
@@ -43,7 +45,7 @@ y = news_dataset['label'].values
 y_binary = np.array([1 if label == 'real' else 0 for label in y])
 
 print("\nConverting text to TF-IDF features...")
-vectorizer = TfidfVectorizer()
+vectorizer = TfidfVectorizer(max_features=5000)
 X = vectorizer.fit_transform(X)
 
 print("Splitting data into training and test sets...")
@@ -73,3 +75,6 @@ with open('vectorizer.pkl', 'wb') as f:
     pickle.dump(vectorizer, f)
 
 print("Model training complete! Files saved: model.pkl, vectorizer.pkl")
+print(f"\nModel Performance:")
+print(f"  - Training Accuracy: {train_accuracy*100:.2f}%")
+print(f"  - Test Accuracy: {test_accuracy*100:.2f}%")
