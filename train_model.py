@@ -42,7 +42,7 @@ print("Separating data and labels...")
 X = news_dataset['content'].values
 y = news_dataset['label'].values
 
-y_binary = np.array([1 if label == 'real' else 0 for label in y])
+y_binary = np.array([1 if label == 'fake' else 0 for label in y])
 
 print("\nConverting text to TF-IDF features...")
 vectorizer = TfidfVectorizer(max_features=5000)
